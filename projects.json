@@ -1,0 +1,28 @@
+{
+  "projects": [
+    {
+      "name":    "dakota",
+      "label":   "Bluefin (Dakota)",
+      "path":    "/home/james/dev/dakota",
+      "target":  "oci/bluefin.bst",
+      "log":     "/var/tmp/dakota-build.log",
+      "config":  "/home/james/dev/dakota/buildgrid-remote.conf"
+    },
+    {
+      "name":    "aurora",
+      "label":   "Aurora (KDE Plasma)",
+      "path":    "/home/james/tromso",
+      "target":  "oci/aurora.bst",
+      "log":     "/var/tmp/aurora-build.log",
+      "config":  "/home/james/tromso/buildgrid-remote.conf"
+    },
+    {
+      "name":    "xfce-linux",
+      "label":   "XFCE Linux",
+      "path":    "/home/james/dev/xfce-linux",
+      "target":  "oci/xfce-linux.bst",
+      "log":     "/var/tmp/xfce-linux-build.log",
+      "config":  "/home/james/dev/xfce-linux/buildgrid-remote.conf"
+    }
+  ]
+}
