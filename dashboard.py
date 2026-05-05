@@ -41,6 +41,13 @@ BUILDGRID_NS     = os.environ.get("BUILDGRID_NS", "buildgrid")
 BUILDGRID_HOST   = os.environ.get("BUILDGRID_HOST", "bihar")
 BUILDGRID_EP     = os.environ.get("BUILDGRID_ENDPOINT", "grpc://buildgrid.manatee-basking.ts.net:50051")
 
+# PostgreSQL direct connection (used when running in-cluster)
+# Set PGHOST to use direct psql instead of SSH→kubectl exec
+PGHOST = os.environ.get("PGHOST", "")
+PGUSER = os.environ.get("PGUSER", "bgd")
+PGPASSWORD = os.environ.get("PGPASSWORD", "")
+PGDATABASE = os.environ.get("PGDATABASE", "bgd")
+
 _DEFAULT_BST2_IMAGE = (
     "registry.gitlab.com/freedesktop-sdk/infrastructure/"
     "freedesktop-sdk-docker-images/bst2:f89b4aef847ef040b345acceda15a850219eb8f1"
@@ -138,6 +145,16 @@ _PSQL_CMD = (
 )
 
 def _psql(query: str) -> str:
+    if PGHOST:
+        # Direct psql (in-cluster: PGHOST set to postgresql service name)
+        env = {**os.environ, "PGPASSWORD": PGPASSWORD}
+        try:
+            r = subprocess.run(
+                ["psql", "-h", PGHOST, "-U", PGUSER, "-d", PGDATABASE, "-t", "-A", "-c", query],
+                capture_output=True, timeout=10, text=True, env=env)
+            return r.stdout.strip()
+        except Exception:
+            return ""
     return _ssh(BUILDGRID_HOST, f"{_PSQL_CMD} -c {shlex.quote(query)}", timeout=10)
 
 def _bg_sampler():
